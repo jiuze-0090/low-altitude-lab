@@ -44,6 +44,7 @@ export default function prerender(): Plugin {
         const cheats = await server.ssrLoadModule('/src/content/cheatsheets.ts')
         const guides = await server.ssrLoadModule('/src/content/guides.ts')
         const resources = await server.ssrLoadModule('/src/content/resources.ts')
+        const routeTasks = await server.ssrLoadModule('/src/content/route-tasks/index.ts')
         data = {
           siteMeta: mod.siteMeta,
           chapters: mod.chapters,
@@ -57,6 +58,7 @@ export default function prerender(): Plugin {
           cheatsheetCards: cheats.cheatsheetCards,
           guideAnchors: guides.guideAnchors,
           calculatorMeta: resources.calculatorMeta,
+          routeTasks: routeTasks.routeTasks,
         }
       } finally {
         await server.close()
@@ -110,6 +112,7 @@ type PrerenderData = {
   cheatsheetCards: AnyObj[]
   guideAnchors: Record<string, string>
   calculatorMeta: AnyObj[]
+  routeTasks: AnyObj[]
 }
 
 type AnyObj = Record<string, any>
@@ -174,6 +177,8 @@ function buildPage(path: string, d: PrerenderData): Page | null {
       return examPage(d, t)
     case '/tools':
       return toolsPage(d, t)
+    case '/tools/route-planner':
+      return routePlannerPage(d, t)
     case '/about':
       return aboutPage(d, t)
     default:
@@ -315,7 +320,8 @@ function homePage(d: PrerenderData): Page {
     desc,
     `<h2>六条原理主线</h2><ul>${chapterLinks}</ul>
      <h2>交互实验室</h2><p>共 ${d.experiments.length} 个动手实验，覆盖 ${d.knowledgePoints.length} 个知识点。预测 → 揭晓 → 归因，把抽象的力变成你手上的一根杆。</p><ul>${labLinks}</ul>
-     <h2>全部知识点</h2><p>共 ${d.knowledgePoints.length} 条原理，每条都标出考法与对应操作。</p><ul>${kpLinks}</ul>`,
+     <h2>全部知识点</h2><p>共 ${d.knowledgePoints.length} 条原理，每条都标出考法与对应操作。</p><ul>${kpLinks}</ul>
+     <h2>交互工具</h2><ul><li><a href="/tools/route-planner">航线规划练习器</a>：按方位角和距离逐点规划航线，实时看闭合差。</li></ul>`,
     '',
     '/',
   )
@@ -660,12 +666,55 @@ function toolsPage(d: PrerenderData, t: (s: string) => string): Page {
   const tools = (d.calculatorMeta ?? [])
     .map((m: AnyObj) => `<li>${esc(m.name ?? m.title)}：${esc(m.desc ?? m.description ?? '')}</li>`)
     .join('')
+  // 工具页 → 练习器的正向内链，爬虫可从计算器页一跳到达
+  const routeLink = `<h2>交互练习</h2><p><a href="/tools/route-planner">航线规划练习器</a>：按方位和距离逐点规划航线，实时看闭合差。</p>`
   return {
     path: '/tools',
     title: t(title),
     description: desc,
-    body: pageShell(title, desc, `<h2>可用工具</h2><ul>${tools}</ul>`, '', '/tools'),
+    body: pageShell(title, desc, `<h2>可用工具</h2><ul>${tools}</ul>${routeLink}`, '', '/tools'),
     schema: [breadcrumb('/tools', title)],
+  }
+}
+
+function routePlannerPage(d: PrerenderData, t: (s: string) => string): Page {
+  const title = '航线规划练习器'
+  const desc = '按方位角和距离逐点规划无人机航线，实时检测闭合差——地面站操作手感的网页练习器。'
+  const tasks = (d.routeTasks ?? [])
+    .map((task: AnyObj) => {
+      const tips = Array.isArray(task.tips)
+        ? `<ul>${task.tips.map((tip: string) => `<li>${esc(tip)}</li>`).join('')}</ul>`
+        : ''
+      const p = task.params ?? {}
+      return `<h2>${esc(task.id)} · ${esc(task.title)}</h2>
+        <p>${esc(task.structure ?? '')}</p>
+        <p><strong>几何约束：</strong>${esc(task.dimensions ?? '')}</p>
+        <p><strong>参数要求：</strong>高度 ${esc(p.alt)}m · 水平 ${esc(p.hSpeed)}m/s · 垂直 ${esc(
+          p.vSpeed,
+        )}m/s · ${esc(p.turn ?? '')}</p>
+        <h3>手画自查要点</h3>${tips}`
+    })
+    .join('')
+  const body = pageShell(
+    title,
+    desc,
+    `<p>把考场地面站的核心操作做成网页练习：按"方位角 + 距离"逐点加点，画布实时连成航线并计算末点回到起飞点的闭合差。</p>
+     <h2>怎么用</h2>
+     <ol><li>选基准点（默认起飞点 H），输入方位角与距离，添加航点。</li>
+     <li>在画布上拖动航点微调位置，空白处拖动平移、滚轮缩放。</li>
+     <li>看底部闭合差读数——这是判"航线闭不上"的唯一口径，不靠肉眼。</li></ol>
+     <h2>方位角约定</h2><p>北零顺时针：0° 正北，90° 正东，180° 正南，270° 正西。</p>
+     <h2>练习题目</h2>${tasks}
+     <p>自动判分将在题目参考答案定稿后接入；当前为操作手感练习，不臆造标准答案。</p>`,
+    '',
+    '/tools/route-planner',
+  )
+  return {
+    path: '/tools/route-planner',
+    title: t(title),
+    description: desc,
+    body,
+    schema: [breadcrumb('/tools/route-planner', title)],
   }
 }
 

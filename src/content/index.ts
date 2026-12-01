@@ -171,6 +171,9 @@ export function sitemapUrls(): SitemapEntry[] {
     { path: '/cheatsheets', changefreq: 'monthly', priority: '0.8' },
     { path: '/exam', changefreq: 'weekly', priority: '0.8' },
     { path: '/tools', changefreq: 'monthly', priority: '0.7' },
+    // 航线规划练习器：独立工具页，必须进 sitemap —— 预渲染插件也据此生成静态页，
+    // 缺了它会落到 Edge Function 的真 404（软 404 修复的教训）。
+    { path: '/tools/route-planner', changefreq: 'monthly', priority: '0.7' },
     { path: '/guides', changefreq: 'monthly', priority: '0.7' },
     { path: '/about', changefreq: 'monthly', priority: '0.5' },
   ]

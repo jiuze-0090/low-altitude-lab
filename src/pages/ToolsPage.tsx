@@ -72,6 +72,27 @@ export default function ToolsPage() {
           return <Calc key={c.id} title={c.title} />
         })}
 
+        {/* 航线规划练习器入口：独立工具页，M1 编辑器内核 */}
+        <section className="card overflow-hidden">
+          <div className="flex items-start gap-3 border-b border-hairline bg-canvas px-5 py-4">
+            <Calculator size={16} className="mt-0.5 shrink-0 text-primary-text" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-bold text-ink">航线规划练习器</h2>
+              <p className="mt-1 max-w-prose text-xs leading-relaxed text-ink-muted">
+                按方位角和距离逐点规划航线，实时看闭合差——练的是地面站操作手感。
+              </p>
+            </div>
+          </div>
+          <div className="px-5 py-4">
+            <Link
+              to="/tools/route-planner"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-strong"
+            >
+              打开练习器
+            </Link>
+          </div>
+        </section>
+
         <p className="border-t border-hairline pt-5 text-xs leading-relaxed text-ink-muted">
           计算器用于快速估算与自查，正式的性能计算以飞行手册与机务数据为准。
           推导过程见{' '}
