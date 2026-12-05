@@ -12,6 +12,8 @@ import CheatsheetsPage from '@/pages/CheatsheetsPage'
 import ExamIndexPage from '@/pages/ExamIndexPage'
 import ToolsPage from '@/pages/ToolsPage'
 import RoutePlannerPage from '@/pages/route-planner'
+import KnowledgeIndexPage from '@/pages/KnowledgeIndexPage'
+import KnowledgeArticlePage from '@/pages/KnowledgeArticlePage'
 import AboutPage from '@/pages/AboutPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 
@@ -31,6 +33,8 @@ import NotFoundPage from '@/pages/NotFoundPage'
  *  /exam                   考点索引（全部实验挂着的题号，可检索）
  *  /tools                  高频计算器（密度高度 / 失速速度 / 风修正角 / 爬升率）
  *  /tools/route-planner    航线规划练习器（地面站操作手感，M1 编辑器内核）
+ *  /knowledge              教学知识库入口（机构知识沉淀区）
+ *  /knowledge/:section/:slug 文章页（题目解读/实训等）
  *  /about                  关于页
  */
 export const routes: RouteObject[] = [
@@ -49,6 +53,8 @@ export const routes: RouteObject[] = [
       { path: 'exam', element: <ExamIndexPage /> },
       { path: 'tools', element: <ToolsPage /> },
       { path: 'tools/route-planner', element: <RoutePlannerPage /> },
+      { path: 'knowledge', element: <KnowledgeIndexPage /> },
+      { path: 'knowledge/:section/:slug', element: <KnowledgeArticlePage /> },
       { path: 'about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

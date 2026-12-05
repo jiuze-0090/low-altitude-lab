@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, Target, Sprout, Printer, Navigation } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Target, Sprout, Printer, Navigation, BookOpen } from 'lucide-react'
 
 import { chapters, experiments, siteMeta } from '@/content'
 import ExperimentCard from '@/components/ui/ExperimentCard'
@@ -265,6 +265,27 @@ export default function HomePage() {
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-strong"
           >
             开始练习
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-text">
+              <BookOpen size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold text-ink">教学知识库</h2>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">
+                教研组署名的教学产出：课件、题目解读、实训要点与政策说明，每篇标注适用范围与版本记录。
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/knowledge"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-hairline px-5 py-3 text-sm font-bold text-ink transition-all duration-200 hover:border-primary hover:text-primary-text"
+          >
+            查看知识库
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

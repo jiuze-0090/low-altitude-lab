@@ -18,10 +18,9 @@ import { envPoints } from './knowledge-points/env'
 import { performancePoints } from './knowledge-points/performance'
 import { takeoffLandingPoints } from './knowledge-points/takeoff-landing'
 
-// 机构知识沉淀区（K1 骨架）
-// 注意：draft 示范稿仅留在 src/content/knowledge/ 供门禁扫描与写作模板参考，
-// 不在 K1 阶段 import 到站点入口 —— 否则 draft 正文会被打进 bundle，违反"draft 不入产物"红线。
-// K2 接路由与预渲染时，改为从 knowledge/index.ts 导入 publishedArticles。
+// 机构知识沉淀区：knowledge/index.ts 内部只 import 正式稿（draft:false），
+// draft 示范稿留在目录供门禁扫描与模板参考，不进 bundle（"draft 不入产物"红线）。
+import { publishedArticles } from './knowledge'
 
 /**
  * 全站内容入口
@@ -179,6 +178,7 @@ export function sitemapUrls(): SitemapEntry[] {
     // 航线规划练习器：独立工具页，必须进 sitemap —— 预渲染插件也据此生成静态页，
     // 缺了它会落到 Edge Function 的真 404（软 404 修复的教训）。
     { path: '/tools/route-planner', changefreq: 'monthly', priority: '0.7' },
+    { path: '/knowledge', changefreq: 'weekly', priority: '0.7' },
     { path: '/guides', changefreq: 'monthly', priority: '0.7' },
     { path: '/about', changefreq: 'monthly', priority: '0.5' },
   ]
@@ -201,5 +201,12 @@ export function sitemapUrls(): SitemapEntry[] {
     priority: '0.9',
   }))
 
-  return [...staticPages, ...chapterPages, ...pointPages, ...labPages]
+  // 机构知识沉淀区文章页（仅正式稿，draft 不在 publishedArticles 里）
+  const knowledgePages: SitemapEntry[] = publishedArticles.map((a) => ({
+    path: `/knowledge/${a.section}/${a.slug}`,
+    changefreq: 'monthly',
+    priority: '0.6',
+  }))
+
+  return [...staticPages, ...chapterPages, ...pointPages, ...labPages, ...knowledgePages]
 }

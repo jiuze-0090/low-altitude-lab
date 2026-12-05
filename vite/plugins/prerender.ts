@@ -45,6 +45,7 @@ export default function prerender(): Plugin {
         const guides = await server.ssrLoadModule('/src/content/guides.ts')
         const resources = await server.ssrLoadModule('/src/content/resources.ts')
         const routeTasks = await server.ssrLoadModule('/src/content/route-tasks/index.ts')
+        const knowledge = await server.ssrLoadModule('/src/content/knowledge/index.ts')
         data = {
           siteMeta: mod.siteMeta,
           chapters: mod.chapters,
@@ -59,6 +60,7 @@ export default function prerender(): Plugin {
           guideAnchors: guides.guideAnchors,
           calculatorMeta: resources.calculatorMeta,
           routeTasks: routeTasks.routeTasks,
+          knowledgeArticles: knowledge.publishedArticles,
         }
       } finally {
         await server.close()
@@ -113,6 +115,7 @@ type PrerenderData = {
   guideAnchors: Record<string, string>
   calculatorMeta: AnyObj[]
   routeTasks: AnyObj[]
+  knowledgeArticles: AnyObj[]
 }
 
 type AnyObj = Record<string, any>
@@ -154,6 +157,17 @@ function buildPage(path: string, d: PrerenderData): Page | null {
     return experimentPage(exp, chapter, d, t)
   }
 
+  // 机构知识沉淀区文章页：/knowledge/:section/:slug
+  if (path.startsWith('/knowledge/')) {
+    const rest = path.slice('/knowledge/'.length)
+    const parts = rest.split('/')
+    const article = d.knowledgeArticles.find(
+      (a) => a.section === parts[0] && a.slug === parts[1],
+    )
+    if (!article) return null
+    return knowledgeArticlePage(article, d, t)
+  }
+
   // 章节页
   if (path.startsWith('/principles/')) {
     const id = path.slice('/principles/'.length)
@@ -179,6 +193,8 @@ function buildPage(path: string, d: PrerenderData): Page | null {
       return toolsPage(d, t)
     case '/tools/route-planner':
       return routePlannerPage(d, t)
+    case '/knowledge':
+      return knowledgeIndexPage(d, t)
     case '/about':
       return aboutPage(d, t)
     default:
@@ -321,7 +337,8 @@ function homePage(d: PrerenderData): Page {
     `<h2>六条原理主线</h2><ul>${chapterLinks}</ul>
      <h2>交互实验室</h2><p>共 ${d.experiments.length} 个动手实验，覆盖 ${d.knowledgePoints.length} 个知识点。预测 → 揭晓 → 归因，把抽象的力变成你手上的一根杆。</p><ul>${labLinks}</ul>
      <h2>全部知识点</h2><p>共 ${d.knowledgePoints.length} 条原理，每条都标出考法与对应操作。</p><ul>${kpLinks}</ul>
-     <h2>交互工具</h2><ul><li><a href="/tools/route-planner">航线规划练习器</a>：按方位角和距离逐点规划航线，实时看闭合差。</li></ul>`,
+     <h2>交互工具</h2><ul><li><a href="/tools/route-planner">航线规划练习器</a>：按方位角和距离逐点规划航线，实时看闭合差。</li></ul>
+     <h2>教学知识库</h2><p><a href="/knowledge">机构知识沉淀区</a>：教研组署名的教学产出，含课件、题目解读、实训要点与政策说明，每篇标注适用范围与版本记录。</p>`,
     '',
     '/',
   )
@@ -715,6 +732,94 @@ function routePlannerPage(d: PrerenderData, t: (s: string) => string): Page {
     description: desc,
     body,
     schema: [breadcrumb('/tools/route-planner', title)],
+  }
+}
+
+/** 机构知识沉淀区 · 入口页静态正文 */
+function knowledgeIndexPage(d: PrerenderData, t: (s: string) => string): Page {
+  const title = '教学知识库'
+  const desc = `${String(d.siteMeta.orgFull ?? '')}的教学知识沉淀区：课件、题目解读、实训要点与政策说明，教研组署名，标注适用范围与版本记录。`
+  const sections = [
+    { id: 'courseware', label: '课件库' },
+    { id: 'questions', label: '题目解读' },
+    { id: 'practice', label: '实训与场地' },
+    { id: 'policy', label: '政策与教学' },
+  ]
+  const links = (d.knowledgeArticles ?? [])
+    .map((a) => {
+      const path = `/knowledge/${String(a.section)}/${String(a.slug)}`
+      return `<li><a href="${path}">${esc(a.title)}</a> — ${esc(a.summary)}</li>`
+    })
+    .join('')
+  const body = pageShell(
+    title,
+    desc,
+    `<p>本站为${esc(String(d.siteMeta.orgFull ?? ''))}教学服务区，内容由教研组署名。
+     与原理实验的分工：实验负责动手验原理，这里负责把教学产出结构化沉淀。</p>
+     <h2>栏目</h2><p>${sections.map((s) => esc(s.label)).join(' · ')}。学员服务区需登录后查看，暂未开放。</p>
+     <h2>已发布文章</h2><ul>${links}</ul>
+     <p>考试口径以中国民用航空局及当地民航地区管理局最新公布为准。</p>`,
+    '',
+    '/knowledge',
+  )
+  return {
+    path: '/knowledge',
+    title: t(title),
+    description: desc,
+    body,
+    schema: [breadcrumb('/knowledge', title)],
+  }
+}
+
+/** 机构知识沉淀区 · 文章页静态正文（含 Article JSON-LD，publisher=机构法人） */
+function knowledgeArticlePage(article: AnyObj, d: PrerenderData, t: (s: string) => string): Page {
+  const title = String(article.title ?? '教学文章')
+  const desc = String(article.summary ?? '')
+  const path = `/knowledge/${String(article.section)}/${String(article.slug)}`
+  const scope = Array.isArray(article.scope)
+    ? `<h2>适用边界</h2><ul>${article.scope.map((s: string) => `<li>${esc(s)}</li>`).join('')}</ul>`
+    : ''
+  const refs = Array.isArray(article.examRefs) && article.examRefs.length
+    ? `<h2>对应考点题号</h2><p>${esc(article.examRefs.join(' · '))}（用于回溯考点，题面以题库为准）</p>`
+    : ''
+  const faq = Array.isArray(article.faq) && article.faq.length
+    ? `<h2>常见疑问</h2>${article.faq
+        .map((f: AnyObj) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`)
+        .join('')}`
+    : ''
+  const versions = Array.isArray(article.versions) && article.versions.length
+    ? `<h2>版本记录</h2><ul>${article.versions
+        .map((v: AnyObj) => `<li>${esc(v.tag)} ${esc(v.date)}：${esc(v.note)}</li>`)
+        .join('')}</ul>`
+    : ''
+  const body = pageShell(
+    title,
+    desc,
+    `<p class="meta">${esc(article.author)} · 更新 ${esc(article.dateModified)}</p>
+     ${renderMarkdown(String(article.body ?? ''))}
+     ${scope}${refs}${faq}${versions}
+     <p>本站为${esc(String(d.siteMeta.orgFull ?? ''))}教学服务区，内容由教研组署名。考试口径以民航局最新公布为准。</p>`,
+    '',
+    path,
+  )
+  const orgFull = String(d.siteMeta.orgFull ?? '')
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: desc,
+    author: { '@type': 'Organization', name: article.author || '教研组' },
+    publisher: { '@type': 'Organization', name: orgFull },
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    mainEntityOfPage: `${ORIGIN}${path}`,
+  }
+  return {
+    path,
+    title: t(title),
+    description: desc,
+    body,
+    schema: [breadcrumb(path, title), articleSchema],
   }
 }
 
