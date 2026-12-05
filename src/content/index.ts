@@ -18,6 +18,11 @@ import { envPoints } from './knowledge-points/env'
 import { performancePoints } from './knowledge-points/performance'
 import { takeoffLandingPoints } from './knowledge-points/takeoff-landing'
 
+// 机构知识沉淀区（K1 骨架）
+// 注意：draft 示范稿仅留在 src/content/knowledge/ 供门禁扫描与写作模板参考，
+// 不在 K1 阶段 import 到站点入口 —— 否则 draft 正文会被打进 bundle，违反"draft 不入产物"红线。
+// K2 接路由与预渲染时，改为从 knowledge/index.ts 导入 publishedArticles。
+
 /**
  * 全站内容入口
  * ---------------------------------------------------------------------------

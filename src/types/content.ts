@@ -155,6 +155,47 @@ export interface Chapter {
   experimentIds: string[]
 }
 
+/**
+ * 机构知识沉淀区 · 文章
+ * ---------------------------------------------------------------------------
+ * 五栏目：courseware 课件 / questions 题目解读 / practice 实训 / policy 政策教学 / students 学员服务。
+ * 内容按 TS 静态数据管理（沿用 experiments 模式），构建期导入，无运行时请求。
+ * 归属判定见《落地规划》§2：职务作品/机构资源产出 → 机构资产，署名教研组；
+ * 混合件保留个人供稿署名（contributor）；含商业秘密一律不发布。
+ */
+export type KnowledgeSection = 'courseware' | 'questions' | 'practice' | 'policy' | 'students'
+
+export interface KnowledgeArticle {
+  /** URL slug（栏目内唯一） */
+  slug: string
+  /** 所属栏目 */
+  section: KnowledgeSection
+  /** 问题式标题 */
+  title: string
+  /** 一句话结论（文案层，受合规门禁 ERROR 级检查） */
+  summary: string
+  /** 正文（Markdown，支持 KaTeX；正文层红线 WARN 人工复核） */
+  body: string
+  /** 适用边界：机型/软件版本/考纲版本/不适用情形 */
+  scope: string[]
+  /** FAQ */
+  faq: Array<{ q: string; a: string }>
+  /** 版本记录 */
+  versions: Array<{ tag: string; date: string; note: string }>
+  /** 署名：机构资产默认「教研组」，个人供稿写姓名并保留 contributor */
+  author: string
+  contributor?: string
+  /** 发布时间 / 最后更新（ISO 日期） */
+  datePublished: string
+  dateModified: string
+  /** true = 草稿，不进构建产物、不进 sitemap（防误发布） */
+  draft: boolean
+  /** 学员区：true = 登录可见 + noindex（P1，账号体系就绪后启用） */
+  memberOnly?: boolean
+  /** 关联考点题号（可回溯题库，禁止臆造） */
+  examRefs?: string[]
+}
+
 /** 全站元信息 */
 export interface SiteMeta {
   title: string

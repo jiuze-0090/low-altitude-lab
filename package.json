@@ -6,8 +6,9 @@
   "description": "低空原理实验室 — 面向 CAAC 无人机驾驶员理论考试的交互式原理学习站",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
-    "build:fast": "vite build",
+    "check:compliance": "node scripts/compliance-check.mjs",
+    "build": "npm run check:compliance && tsc --noEmit -p tsconfig.app.json && vite build",
+    "build:fast": "npm run check:compliance && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
