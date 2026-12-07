@@ -2,7 +2,7 @@
 """按编号精确导出题目全文（题干 + 选项 + 答案 + 解析）。"""
 import csv, io, sys
 
-PATH = r"C:/Users/Jiuze/Desktop/all-questions-verified.csv"
+PATH = r"C:/Users/Jiuze/WorkBuddy/小程序--新字节航空/questions/全部题目汇总.csv"
 nums = [int(x) for x in sys.argv[1].split(",")]
 
 with io.open(PATH, "r", encoding="utf-8-sig", newline="") as f:

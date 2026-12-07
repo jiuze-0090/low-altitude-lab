@@ -2,7 +2,7 @@
 """在题库里检索与 E4~E7 相关的题目，输出「编号 | subject | 题干 | 答案 | 解析首句」。"""
 import csv, io, re, sys
 
-PATH = r"C:/Users/Jiuze/Desktop/all-questions-verified.csv"
+PATH = r"C:/Users/Jiuze/WorkBuddy/小程序--新字节航空/questions/全部题目汇总.csv"
 
 KEYWORDS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
 LIMIT = int(sys.argv[2]) if len(sys.argv) > 2 else 40

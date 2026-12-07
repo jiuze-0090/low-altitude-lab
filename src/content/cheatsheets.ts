@@ -263,7 +263,7 @@ export const takeoffLandingCard: CheatsheetCard = {
     { term: '最大起飞重量', value: '航空器开始起飞滑跑时的重量', note: '106' },
     { term: '起飞滑跑操纵', value: '逐渐推油门至大车，达起飞速度时柔和拉杆', note: '659' },
     { term: '下滑角', value: '飞行轨迹与水平面的夹角', note: '193' },
-    { term: '顺风着陆', value: '地速增大、下滑角减小，下滑点适当后移、速度比正常小', note: '647' },
+    { term: '顺风着陆', value: '地速增大、下滑角减小，下滑点适当后移、速度比正常小', note: '872' },
     { term: '收油门过早过粗', value: '拉平速度小、下沉快，易拉平低', note: '839' },
     { term: '收油门过晚过细', value: '拉平速度大、下沉慢，易拉平高', note: '840' },
     { term: '拉平前俯角大下降快', value: '开始拉平时机稍早', note: '844' },
