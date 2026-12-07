@@ -217,6 +217,29 @@
     padding-left: var(--s-4);
     color: var(--c-text-soft);
   }
+  /* Markdown 表格（课件/原理正文里的对照表）：
+     此前无表格样式，单元格挤在一起（padding 1px、无分隔线）。
+     外层允许横向滚动，窄屏下表宽超容器时不出页面级横向溢出。 */
+  .prose-lab table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .prose-lab th,
+  .prose-lab td {
+    border: 1px solid var(--c-border);
+    padding: var(--s-2) var(--s-3);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-lab th {
+    background: var(--c-surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
 
   /* ── KaTeX 适配 ──────────────────────────────────────────────────────── */
   .katex {

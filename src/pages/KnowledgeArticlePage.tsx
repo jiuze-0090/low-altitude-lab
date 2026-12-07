@@ -52,7 +52,9 @@ export default function KnowledgeArticlePage() {
             {article.contributor && <span> · 供稿：{article.contributor}</span>}
           </div>
 
-          <Markdown content={article.body} />
+          <div className="prose-lab">
+            <Markdown content={article.body} />
+          </div>
 
           {article.scope.length > 0 && (
             <section className="mt-8 rounded-lg border border-hairline bg-secondary/30 p-4">
