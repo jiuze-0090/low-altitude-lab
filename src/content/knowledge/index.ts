@@ -17,6 +17,7 @@ import { stallCauseAndRecovery } from './questions/stall-cause-and-recovery'
 import { crosswindCorrectionBrief } from './practice/crosswind-correction-brief'
 import { ch08AviationWeather } from './courseware/ch08-aviation-weather'
 import { ch10AirspaceManagement } from './courseware/ch10-airspace-management'
+import { ch10OperatorLicense } from './courseware/ch10-operator-license'
 
 export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string }> = [
   { id: 'courseware', label: '课件库', desc: '按课程整理的课件，每页一主题，标适用机型与讲次' },
@@ -30,6 +31,7 @@ export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string
 export const publishedArticles: KnowledgeArticle[] = [
   ch08AviationWeather,
   ch10AirspaceManagement,
+  ch10OperatorLicense,
   stallCauseAndRecovery,
   crosswindCorrectionBrief,
 ]
