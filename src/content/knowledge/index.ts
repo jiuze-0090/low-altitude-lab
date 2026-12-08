@@ -22,6 +22,7 @@ import { ch10FlightRules } from './courseware/ch10-flight-rules'
 import { ch10LawSystem } from './courseware/ch10-law-system'
 import { ch10CrewDuties } from './courseware/ch10-crew-duties'
 import { ch10AirworthinessRegistration } from './courseware/ch10-airworthiness-registration'
+import { ch10InstructorTraining } from './courseware/ch10-instructor-training'
 
 export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string }> = [
   { id: 'courseware', label: '课件库', desc: '按课程整理的课件，每页一主题，标适用机型与讲次' },
@@ -40,6 +41,7 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch10LawSystem,
   ch10CrewDuties,
   ch10AirworthinessRegistration,
+  ch10InstructorTraining,
   stallCauseAndRecovery,
   crosswindCorrectionBrief,
 ]
