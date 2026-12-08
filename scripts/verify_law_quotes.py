@@ -21,7 +21,7 @@ import unicodedata
 
 CORPUS_DIR = r"C:/Users/Jiuze/WorkBuddy/小程序--新字节航空/questions/_pending/ima-laws"
 
-SKIP_PREFIXES = ("——", "本讲义", "法规条文", "本篇", "配套动手", "题面与判分", "原文摘录")
+SKIP_PREFIXES = ("——", "本讲义", "法规条文", "本篇", "配套动手", "题面与判分", "原文摘录", "全篇为教研组自撰")
 
 
 def norm(text):

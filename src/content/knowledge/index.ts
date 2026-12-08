@@ -15,6 +15,7 @@ import type { KnowledgeArticle, KnowledgeSection } from '@/types/content'
 
 import { stallCauseAndRecovery } from './questions/stall-cause-and-recovery'
 import { crosswindCorrectionBrief } from './practice/crosswind-correction-brief'
+import { ch01UavOverview } from './courseware/ch01-uav-overview'
 import { ch08AviationWeather } from './courseware/ch08-aviation-weather'
 import { ch10AirspaceManagement } from './courseware/ch10-airspace-management'
 import { ch10OperatorLicense } from './courseware/ch10-operator-license'
@@ -38,6 +39,7 @@ export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string
 
 /** 正式稿集合（已发布，draft:false） */
 export const publishedArticles: KnowledgeArticle[] = [
+  ch01UavOverview,
   ch08AviationWeather,
   ch10AirspaceManagement,
   ch10OperatorLicense,
