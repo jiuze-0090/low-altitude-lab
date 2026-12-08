@@ -20,6 +20,8 @@ import { ch02SystemComposition } from './courseware/ch02-system-composition'
 import { ch03FlightPrinciples } from './courseware/ch03-flight-principles'
 import { ch04FlightPerformance } from './courseware/ch04-flight-performance'
 import { ch05Multirotor } from './courseware/ch05-multirotor'
+import { ch06TakeoffLanding } from './courseware/ch06-takeoff-landing'
+import { ch07CruiseOps } from './courseware/ch07-cruise-ops'
 import { ch08AviationWeather } from './courseware/ch08-aviation-weather'
 import { ch10AirspaceManagement } from './courseware/ch10-airspace-management'
 import { ch10OperatorLicense } from './courseware/ch10-operator-license'
@@ -48,6 +50,8 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch03FlightPrinciples,
   ch04FlightPerformance,
   ch05Multirotor,
+  ch06TakeoffLanding,
+  ch07CruiseOps,
   ch08AviationWeather,
   ch10AirspaceManagement,
   ch10OperatorLicense,
