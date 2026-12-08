@@ -26,6 +26,7 @@ import { ch10InstructorTraining } from './courseware/ch10-instructor-training'
 import { ch10GeneralAviationOps } from './courseware/ch10-general-aviation-ops'
 import { ch10OpsSupervision } from './courseware/ch10-ops-supervision'
 import { ch10BeijingUavRules } from './courseware/ch10-beijing-uav-rules'
+import { ch10NfzNoticeA4484 } from './courseware/ch10-nfz-notice-a4484'
 
 export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string }> = [
   { id: 'courseware', label: '课件库', desc: '按课程整理的课件，每页一主题，标适用机型与讲次' },
@@ -48,6 +49,7 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch10GeneralAviationOps,
   ch10OpsSupervision,
   ch10BeijingUavRules,
+  ch10NfzNoticeA4484,
   stallCauseAndRecovery,
   crosswindCorrectionBrief,
 ]
