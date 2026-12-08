@@ -19,6 +19,7 @@ import { ch08AviationWeather } from './courseware/ch08-aviation-weather'
 import { ch10AirspaceManagement } from './courseware/ch10-airspace-management'
 import { ch10OperatorLicense } from './courseware/ch10-operator-license'
 import { ch10FlightRules } from './courseware/ch10-flight-rules'
+import { ch10LawSystem } from './courseware/ch10-law-system'
 
 export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string }> = [
   { id: 'courseware', label: '课件库', desc: '按课程整理的课件，每页一主题，标适用机型与讲次' },
@@ -34,6 +35,7 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch10AirspaceManagement,
   ch10OperatorLicense,
   ch10FlightRules,
+  ch10LawSystem,
   stallCauseAndRecovery,
   crosswindCorrectionBrief,
 ]
