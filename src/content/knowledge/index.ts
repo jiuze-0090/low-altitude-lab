@@ -23,6 +23,7 @@ import { ch05Multirotor } from './courseware/ch05-multirotor'
 import { ch06TakeoffLanding } from './courseware/ch06-takeoff-landing'
 import { ch07CruiseOps } from './courseware/ch07-cruise-ops'
 import { ch08AviationWeather } from './courseware/ch08-aviation-weather'
+import { ch09AirspaceControl } from './courseware/ch09-airspace-control'
 import { ch10AirspaceManagement } from './courseware/ch10-airspace-management'
 import { ch10OperatorLicense } from './courseware/ch10-operator-license'
 import { ch10FlightRules } from './courseware/ch10-flight-rules'
@@ -34,6 +35,7 @@ import { ch10GeneralAviationOps } from './courseware/ch10-general-aviation-ops'
 import { ch10OpsSupervision } from './courseware/ch10-ops-supervision'
 import { ch10BeijingUavRules } from './courseware/ch10-beijing-uav-rules'
 import { ch10NfzNoticeA4484 } from './courseware/ch10-nfz-notice-a4484'
+import { ch11FlightManual } from './courseware/ch11-flight-manual'
 
 export const SECTIONS: Array<{ id: KnowledgeSection; label: string; desc: string }> = [
   { id: 'courseware', label: '课件库', desc: '按课程整理的课件，每页一主题，标适用机型与讲次' },
@@ -53,6 +55,7 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch06TakeoffLanding,
   ch07CruiseOps,
   ch08AviationWeather,
+  ch09AirspaceControl,
   ch10AirspaceManagement,
   ch10OperatorLicense,
   ch10FlightRules,
@@ -64,6 +67,7 @@ export const publishedArticles: KnowledgeArticle[] = [
   ch10OpsSupervision,
   ch10BeijingUavRules,
   ch10NfzNoticeA4484,
+  ch11FlightManual,
   stallCauseAndRecovery,
   crosswindCorrectionBrief,
 ]
