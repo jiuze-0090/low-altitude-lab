@@ -62,6 +62,17 @@ export default function SiteFooter() {
               </li>
               <li>
                 <a
+                  href="https://www.nbyteair.com/changelog/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-primary-text"
+                >
+                  更新日志
+                  <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://www.nbyteair.com"
                   target="_blank"
                   rel="noopener noreferrer"
