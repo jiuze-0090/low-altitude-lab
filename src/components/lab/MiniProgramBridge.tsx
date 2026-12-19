@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, PenSquare } from 'lucide-react'
 
 /**
  * 微信小程序 web-view 桥接层
  * ---------------------------------------------------------------------------
- * 依据《web-view实验室侧交接-2026-12-19》（小程序会话发起）：
- * · #7 URL 参数定位：小程序拼 `/points/{slug}?qid=题号&kp=考点名`（中文已
- *   encodeURIComponent，URLSearchParams 读取时自动解码，勿二次 decode）
- * · #6 JSSDK 1.3.2：微信内嵌环境注入 jweixin 脚本，提供「返回小程序继续刷题」
- *   按钮（wx.miniProgram.navigateBack）。浏览器直接打开时整条不渲染。
+ * 依据《web-view实验室侧交接-2026-12-19》及小程序侧第二轮回执（参数约定定稿）：
+ * · #7 URL 参数定位：小程序拼 `/points/{slug}?qid=&kp=&cat=&subj=`（四值均已
+ *   encodeURIComponent，URLSearchParams 读取时自动解码，勿二次 decode）。
+ *   qid 是库内 id 对学员无意义——只作不透明标识，页面不展示数字。
+ * · #6 JSSDK 1.3.2：微信内嵌环境注入 jweixin 脚本；「返回错题本」用
+ *   navigateBack()，「刷同类题」用 redirectTo()（替换原理页，页面栈不留网页页）。
+ *   浏览器直接打开时整条不渲染。
+ *
+ * 硬约束（小程序侧第二轮 §二）：
+ * 1. cat/subj 任一缺失 → 「刷同类题」按钮不渲染（空 category= 等于全库抽题）
+ * 2. 不传 focusId / bank / order
+ * 3. 跳刷题页用 redirectTo，不用 navigateTo
  *
  * 环境判定双保险：__wxjs_environment（微信注入）+ UA miniProgram 标记，
  * 再用 wx.miniProgram.getEnv 异步兜底（iOS 首帧 UA 可能缺标记）。
- *
- * 「跳去刷同类题」（navigateTo /pages/quiz/practice）暂不做：小程序侧页面
- * 路径与参数未定稿，硬编码路由上线即断链——等小程序会话给出确定路径再补。
  */
 
 declare global {
@@ -23,6 +27,7 @@ declare global {
     wx?: {
       miniProgram?: {
         navigateBack: () => void
+        redirectTo: (opts: { url: string }) => void
         getEnv?: (cb: (res: { miniprogram: boolean }) => void) => void
       }
     }
@@ -39,14 +44,16 @@ function isInMiniProgram(): boolean {
 }
 
 export default function MiniProgramBridge() {
-  const [qid, setQid] = useState('')
   const [kp, setKp] = useState('')
+  const [cat, setCat] = useState('')
+  const [subj, setSubj] = useState('')
   const [inMp, setInMp] = useState(false)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    setQid(params.get('qid') ?? '')
     setKp(params.get('kp') ?? '')
+    setCat(params.get('cat') ?? '')
+    setSubj(params.get('subj') ?? '')
 
     if (isInMiniProgram()) setInMp(true)
     if (!isWechatBrowser()) return
@@ -75,7 +82,19 @@ export default function MiniProgramBridge() {
     // JSSDK 尚未就绪时静默不响应，避免 web-view 内跳出报错页
   }
 
-  if (!kp && !qid && !inMp) return null
+  const handlePractice = () => {
+    if (!window.wx?.miniProgram || !cat || !subj || !kp) return
+    const url =
+      '/pages/quiz/practice' +
+      '?category=' + encodeURIComponent(cat) +
+      '&subject=' + encodeURIComponent(subj) +
+      '&knowledgePoint=' + encodeURIComponent(kp) +
+      '&mode=layered'
+    window.wx.miniProgram.redirectTo({ url })
+  }
+
+  const canPractice = Boolean(cat && subj && kp)
+  if (!kp && !inMp) return null
 
   return (
     <div className="shell mt-3">
@@ -83,21 +102,32 @@ export default function MiniProgramBridge() {
         className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-primary-soft px-3.5 py-2.5 text-sm"
         aria-label="题目回溯提示"
       >
-        {(kp || qid) && (
+        {kp && (
           <span className="text-primary-ink">
-            这道题考的是：<strong className="font-semibold">{kp || `题号 ${qid}`}</strong>
-            {kp && qid && <span className="ml-1.5 text-ink-muted">（题号 {qid}）</span>}
+            这道题考的是：<strong className="font-semibold">{kp}</strong>
           </span>
         )}
         {inMp && (
-          <button
-            type="button"
-            onClick={handleBack}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <ArrowLeft size={13} aria-hidden="true" />
-            返回小程序继续刷题
-          </button>
+          <span className="flex flex-wrap items-center gap-2">
+            {canPractice && (
+              <button
+                type="button"
+                onClick={handlePractice}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                <PenSquare size={13} aria-hidden="true" />
+                刷同类题
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-transparent px-3 py-1.5 text-xs font-semibold text-primary-ink transition-colors hover:bg-primary-soft"
+            >
+              <ArrowLeft size={13} aria-hidden="true" />
+              返回错题本
+            </button>
+          </span>
         )}
       </div>
     </div>
