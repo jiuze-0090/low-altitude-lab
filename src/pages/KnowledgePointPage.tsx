@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, FlaskConical, Hand } from 'lucide-react'
 
 import { knowledgePointById, knowledgePoints, experimentById, chapterById, siteMeta } from '@/content'
 import Markdown, { Formula, InlineMd } from '@/components/formula/Markdown'
+import MiniProgramBridge from '@/components/lab/MiniProgramBridge'
 
 export default function KnowledgePointPage() {
   const { pointId } = useParams<{ pointId: string }>()
@@ -60,6 +61,8 @@ export default function KnowledgePointPage() {
           </p>
         </div>
       </header>
+
+      <MiniProgramBridge />
 
       <div className="shell py-8 sm:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">

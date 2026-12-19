@@ -44,7 +44,9 @@ export default function SiteHeader() {
       className={`glass-bar sticky top-0 z-50 border-b transition-colors duration-200 ${
         scrolled ? 'border-hairline' : 'border-transparent'
       }`}
-      style={{ height: 'var(--header-h)' }}
+      // 微信小程序 web-view 内导航栏被覆盖，本站顶栏必须自己躲开刘海/状态栏：
+      // 高度含 safe-area-inset-top（交接清单 §一-4，viewport 已有 viewport-fit=cover）
+      style={{ height: 'calc(var(--header-h) + env(safe-area-inset-top, 0px))', paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       <div className="shell flex h-full items-center justify-between gap-4">
         <Link
