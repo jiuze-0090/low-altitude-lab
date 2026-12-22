@@ -1,0 +1,65 @@
+{
+  "total": 1925,
+  "categories": 14,
+  "knowledgePoints": 115,
+  "frequent": 382,
+  "bySubject": [
+    {
+      "name": "综合问答",
+      "count": 346
+    },
+    {
+      "name": "飞行原理",
+      "count": 285
+    },
+    {
+      "name": "法律法规",
+      "count": 282
+    },
+    {
+      "name": "多旋翼",
+      "count": 162
+    },
+    {
+      "name": "教学法",
+      "count": 155
+    },
+    {
+      "name": "航空气象",
+      "count": 141
+    },
+    {
+      "name": "起降阶段操纵",
+      "count": 122
+    },
+    {
+      "name": "巡航阶段操纵",
+      "count": 118
+    },
+    {
+      "name": "系统组成",
+      "count": 84
+    },
+    {
+      "name": "飞行手册",
+      "count": 64
+    },
+    {
+      "name": "无人机概述",
+      "count": 59
+    },
+    {
+      "name": "空中交通管制",
+      "count": 46
+    },
+    {
+      "name": "农业植保",
+      "count": 46
+    },
+    {
+      "name": "飞行性能",
+      "count": 15
+    }
+  ],
+  "syncedAt": "2026-12-22"
+}

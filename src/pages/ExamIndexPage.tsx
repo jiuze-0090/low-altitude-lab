@@ -5,6 +5,8 @@ import { Search, X, ArrowRight } from 'lucide-react'
 import PageHeader from '@/components/ui/PageHeader'
 import { InlineMd } from '@/components/formula/Markdown'
 import { experiments, chapters, siteMeta } from '@/content'
+// 题库分布：由官网 sync-lab-stats.mjs 从题库 CSV enabled=true 实算生成（单一真源，勿手改）
+import bankStats from '@/content/bankStats.json'
 import {
   authorities,
   airspaceSystems,
@@ -138,6 +140,43 @@ export default function ExamIndexPage() {
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
+
+        {/* 题库概况：全部数字来自 CSV enabled=true 实算（sync 脚本生成），非手填 */}
+        <section className="mb-6 rounded-md border border-hairline bg-surface px-4 py-4" aria-label="题库概况">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">题库概况</h2>
+          <div className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
+            {[
+              { n: bankStats.total, l: '道启用真题' },
+              { n: bankStats.categories, l: '个类目' },
+              { n: bankStats.knowledgePoints, l: '个考点' },
+              { n: bankStats.frequent, l: '条高频考点题' },
+            ].map((s) => (
+              <div key={s.l} className="flex items-baseline gap-1.5">
+                <span className="tnum text-xl font-black text-primary-ink">{s.n.toLocaleString()}</span>
+                <span className="text-xs text-ink-soft">{s.l}</span>
+              </div>
+            ))}
+          </div>
+          {/* 类目分布条：按题数占比画条，一眼看清哪类是重心 */}
+          <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
+            {bankStats.bySubject.map((s) => (
+              <li key={s.name} className="flex items-center gap-2 text-2xs">
+                <span className="w-20 shrink-0 text-ink-soft">{s.name}</span>
+                <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-canvas">
+                  <span
+                    className="block h-full rounded-full bg-primary"
+                    style={{ width: `${Math.max(2, Math.round((s.count / bankStats.bySubject[0].count) * 100))}%` }}
+                  />
+                </span>
+                <span className="tnum w-9 shrink-0 text-right font-semibold text-ink">{s.count}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-2xs text-ink-muted">
+            统计口径：题库启用行实算（{bankStats.syncedAt} 同步）。本实验站讲原理、不刷题——
+            完整刷题与错题本在「新字节航空」微信小程序。
+          </p>
+        </section>
 
         {/* 搜索 */}
         <div className="sticky top-[var(--header-h)] z-40 -mx-4 mb-6 border-b border-hairline bg-canvas/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-md sm:border sm:px-4">

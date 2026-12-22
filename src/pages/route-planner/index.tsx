@@ -356,6 +356,40 @@ export default function RoutePlannerPage() {
           </div>
         </div>
 
+        {/* 能力边界：明说当前版覆盖什么、判分为何未开放、后续怎么补
+            —— 借鉴「宁可标注未覆盖，不把没把握的写成结论」的诚实口径 */}
+        <section
+          className="card overflow-hidden"
+          aria-label="当前版本能力边界"
+        >
+          <div className="border-b border-hairline bg-canvas px-5 py-3">
+            <h3 className="text-xs font-bold text-ink">当前版本能力边界</h3>
+          </div>
+          <dl className="grid gap-4 px-5 py-4 text-xs leading-relaxed sm:grid-cols-3">
+            <div>
+              <dt className="font-bold text-ink">已开放</dt>
+              <dd className="mt-1 text-ink-soft">
+                R02 矩形巡航航线手画练习：相对坐标逐点录入、画布编辑、
+                闭合差实时读数（容差 1m）。练的是地面站操作手感。
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-ink">暂未开放</dt>
+              <dd className="mt-1 text-ink-soft">
+                自动判分与逐航点对错定位。原因：题库参考答案与推导由教研组
+                定稿中，未定稿的判分标准宁可不给，也不按猜测打分误导备考。
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-ink">后续计划</dt>
+              <dd className="mt-1 text-ink-soft">
+                题目定稿后接入判分（M4），再补航线模板变换、参数面板与
+                限时教学模式（M2/M3/M5）。开放一项标注一项。
+              </dd>
+            </div>
+          </dl>
+        </section>
+
         <p className="border-t border-hairline pt-5 text-xs leading-relaxed text-ink-muted">
           这是练习器，不替代考场地面站软件。自动判分将在题目参考答案定稿后接入。
           原理讲解见{' '}

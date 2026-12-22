@@ -46,6 +46,7 @@ export default function prerender(): Plugin {
         const resources = await server.ssrLoadModule('/src/content/resources.ts')
         const routeTasks = await server.ssrLoadModule('/src/content/route-tasks/index.ts')
         const knowledge = await server.ssrLoadModule('/src/content/knowledge/index.ts')
+        const bank = await server.ssrLoadModule('/src/content/bankStats.json')
         data = {
           siteMeta: mod.siteMeta,
           chapters: mod.chapters,
@@ -61,6 +62,7 @@ export default function prerender(): Plugin {
           calculatorMeta: resources.calculatorMeta,
           routeTasks: routeTasks.routeTasks,
           knowledgeArticles: knowledge.publishedArticles,
+          bankStats: (bank as AnyObj).default ?? bank,
         }
       } finally {
         await server.close()
@@ -116,6 +118,7 @@ type PrerenderData = {
   calculatorMeta: AnyObj[]
   routeTasks: AnyObj[]
   knowledgeArticles: AnyObj[]
+  bankStats: AnyObj
 }
 
 type AnyObj = Record<string, any>
@@ -636,6 +639,23 @@ function examPage(d: PrerenderData, t: (s: string) => string): Page {
   const title = '考点索引'
   const desc = '按章节汇总全部交互实验关联的题库考点编号，按题干或编号检索，快速定位原理对应的考题。'
 
+  // 题库概况（与 React 层 ExamIndexPage 同一数据源 bankStats.json，CSV 实算）
+  const bs = d.bankStats ?? {}
+  const dist = (bs.bySubject ?? []) as AnyObj[]
+  const statRow = [
+    { n: bs.total, l: '道启用真题' },
+    { n: bs.categories, l: '个类目' },
+    { n: bs.knowledgePoints, l: '个考点' },
+    { n: bs.frequent, l: '条高频考点题' },
+  ]
+    .map((s) => `<strong>${esc(s.n)}</strong> ${esc(s.l)}`)
+    .join(' · ')
+  const subjectList = dist.length
+    ? `<h2>题库概况</h2><p>${statRow}（统计口径：题库启用行实算，${esc(bs.syncedAt ?? '')} 同步）。</p><ul>${dist
+        .map((s) => `<li>${esc(s.name)}：${esc(s.count)} 道</li>`)
+        .join('')}</ul>`
+    : ''
+
   // 每个考点码 → 指向引用它的实验页。
   // 这一页是站内搜索价值最高的页面（131 条长尾词），
   // 原来只是一堆纯文本题号，爬虫抓不到任何路径 → 现在每个码都能跳到对应原理。
@@ -672,7 +692,7 @@ function examPage(d: PrerenderData, t: (s: string) => string): Page {
     path: '/exam',
     title: t(title),
     description: desc,
-    body: pageShell(title, desc, list, '', '/exam'),
+    body: pageShell(title, desc, subjectList + list, '', '/exam'),
     schema: [breadcrumb('/exam', title)],
   }
 }
@@ -722,6 +742,10 @@ function routePlannerPage(d: PrerenderData, t: (s: string) => string): Page {
      <li>看底部闭合差读数——这是判"航线闭不上"的唯一口径，不靠肉眼。</li></ol>
      <h2>方位角约定</h2><p>北零顺时针：0° 正北，90° 正东，180° 正南，270° 正西。</p>
      <h2>练习题目</h2>${tasks}
+     <h2>当前版本能力边界</h2>
+     <p><strong>已开放：</strong>R02 矩形巡航航线手画练习——相对坐标逐点录入、画布编辑、闭合差实时读数（容差 1m），练地面站操作手感。</p>
+     <p><strong>暂未开放：</strong>自动判分与逐航点对错定位。题库参考答案与推导由教研组定稿中，未定稿的判分标准宁可不给，也不按猜测打分误导备考。</p>
+     <p><strong>后续计划：</strong>题目定稿后接入判分，再补航线模板变换、参数面板与限时教学模式。开放一项标注一项。</p>
      <p>自动判分将在题目参考答案定稿后接入；当前为操作手感练习，不臆造标准答案。</p>`,
     '',
     '/tools/route-planner',
