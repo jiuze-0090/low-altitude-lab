@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, Target, Sprout, Printer, Navigation, BookOpen } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Target, Sprout, Printer, BookOpen } from 'lucide-react'
 
 import { chapters, experiments, siteMeta } from '@/content'
 import ExperimentCard from '@/components/ui/ExperimentCard'
@@ -246,29 +246,7 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 交互工具入口：航线规划练习器 */}
       <section className="shell py-10 sm:py-12">
-        <div className="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-text">
-              <Navigation size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-lg font-bold text-ink">航线规划练习器</h2>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">
-                按方位角和距离逐点规划航线，实时看闭合差。把考场地面站的核心操作搬到网页上——先练手感。
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/tools/route-planner"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-strong"
-          >
-            开始练习
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-
         <div className="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-text">

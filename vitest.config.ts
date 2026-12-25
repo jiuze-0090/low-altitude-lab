@@ -10,5 +10,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // 2026-12-25 航线练习器（含 route-math 测试）移交个人站后暂无测试文件，
+    // 后续新增纯函数测试时此开关继续生效
+    passWithNoTests: true,
   },
 })

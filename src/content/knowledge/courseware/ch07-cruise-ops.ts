@@ -83,7 +83,7 @@ export const ch07CruiseOps: KnowledgeArticle = {
 
 ---
 
-航线规划的交互练习见[航线规划练习器](/tools/route-planner)；巡航配平与升阻比原理见[飞行性能章讲义](/knowledge/courseware/ch04-flight-performance)。`,
+巡航配平与升阻比原理见[飞行性能章讲义](/knowledge/courseware/ch04-flight-performance)。`,
   scope: [
     '对应机构教材第 7 章（巡航阶段操纵），题库 118 题 / 高频 0 题（2026-12-08 实测）',
     '教材语境为固定翼仪表飞行与传统地面站，实操转译以多旋翼消费级/行业级地面站为主',
