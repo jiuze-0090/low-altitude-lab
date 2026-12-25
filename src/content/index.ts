@@ -39,6 +39,7 @@ export const siteMeta: SiteMeta = {
   hotline: ['15610090090', '19806112859'],
   gzhName: '新字节航空',
   gzhQr: '/images/gzh-qrcode.png',
+  icp: '鲁ICP备2026009802号-3',
 }
 
 export const chapters: Chapter[] = [
