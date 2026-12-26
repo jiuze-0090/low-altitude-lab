@@ -699,7 +699,7 @@ function toolsPage(d: PrerenderData, t: (s: string) => string): Page {
   const tools = (d.calculatorMeta ?? [])
     .map((m: AnyObj) => `<li>${esc(m.name ?? m.title)}：${esc(m.desc ?? m.description ?? '')}</li>`)
     .join('')
-  // 工具页只列计算器（航线规划练习器已移交个人站实现，2026-12-25）
+  // 工具页只列计算器（航线规划练习器已下线，2026-12-25）
   return {
     path: '/tools',
     title: t(title),
