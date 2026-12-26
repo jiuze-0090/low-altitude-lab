@@ -311,6 +311,7 @@ function orgSchema(): AnyObj {
 }
 
 function homePage(d: PrerenderData): Page {
+  const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
   const desc = String(d.siteMeta.description ?? '')
   const chapterLinks = d.chapters
     .map((c) => `<li><a href="/principles/${attr(c.id)}">${esc(c.title)}</a>：${esc(c.intro)}</li>`)
@@ -332,7 +333,7 @@ function homePage(d: PrerenderData): Page {
   const body = pageShell(
     String(d.siteMeta.title ?? '低空原理实验室'),
     desc,
-    `<h2>六条原理主线</h2><ul>${chapterLinks}</ul>
+    `<h2>${CN_NUM[d.chapters.length] ?? d.chapters.length}条原理主线</h2><ul>${chapterLinks}</ul>
      <h2>交互实验室</h2><p>共 ${d.experiments.length} 个动手实验，覆盖 ${d.knowledgePoints.length} 个知识点。预测 → 揭晓 → 归因，把抽象的力变成你手上的一根杆。</p><ul>${labLinks}</ul>
      <h2>全部知识点</h2><p>共 ${d.knowledgePoints.length} 条原理，每条都标出考法与对应操作。</p><ul>${kpLinks}</ul>
      <h2>交互工具</h2><ul><li><a href="/tools">高频计算器</a>：密度高度、失速速度、风修正角、爬升率，随手估算自查。</li></ul>

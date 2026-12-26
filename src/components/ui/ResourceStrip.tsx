@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 
 import { cheatsheetCards } from '@/content/cheatsheets'
-import { experiments, knowledgePoints } from '@/content'
+import { chapters, experiments, knowledgePoints } from '@/content'
 import { calculatorMeta, countExamPoints } from '@/content/resources'
 
 /**
@@ -28,7 +28,7 @@ export default function ResourceStrip() {
       value: knowledgePoints.length,
       unit: '个',
       label: '知识点',
-      hint: '六条主线串读',
+      hint: `${chapters.length} 条主线串读`,
     },
     {
       to: '/exam',

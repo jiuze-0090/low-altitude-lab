@@ -17,6 +17,7 @@ import { multirotorPoints } from './knowledge-points/multirotor'
 import { envPoints } from './knowledge-points/env'
 import { performancePoints } from './knowledge-points/performance'
 import { takeoffLandingPoints } from './knowledge-points/takeoff-landing'
+import { aircraftSystemPoints } from './knowledge-points/aircraft-system'
 
 // 机构知识沉淀区：knowledge/index.ts 内部只 import 正式稿（draft:false），
 // draft 示范稿留在目录供门禁扫描与模板参考，不进 bundle（"draft 不入产物"红线）。
@@ -120,6 +121,22 @@ export const chapters: Chapter[] = [
     ],
     experimentIds: ['e8-sidewind-landing'],
   },
+  {
+    id: 'ch-aircraft-system',
+    order: 7,
+    title: '航空器系统与动力',
+    intro:
+      '电池、飞控、发动机、桨、遥控器、地面站——每个部件归谁管、接什么顺序、考哪些判断。原理章讲"怎么动"，本章讲"是什么"。',
+    knowledgePointIds: [
+      'kp-power-electrical',
+      'kp-flight-control',
+      'kp-engine-prop',
+      'kp-rotor-structure',
+      'kp-rc-channels',
+      'kp-gcs-link',
+    ],
+    experimentIds: [],
+  },
 ]
 
 /** 知识点（按章节顺序排列，前后篇导航依此串读）*/
@@ -130,6 +147,7 @@ export const knowledgePoints: KnowledgePoint[] = [
   ...envPoints,
   ...performancePoints,
   ...takeoffLandingPoints,
+  ...aircraftSystemPoints,
 ]
 
 export const experiments: Experiment[] = [
