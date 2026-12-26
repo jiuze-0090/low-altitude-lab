@@ -12,6 +12,16 @@ import katex from 'katex'
 
 marked.setOptions({ gfm: true, breaks: false })
 
+// 题图懒加载：marked@12 签名为 image(href, title, text)，默认不带 loading 属性
+marked.use({
+  renderer: {
+    image(href: string, title: string | null, text: string) {
+      const t = title ? ` title="${esc(title)}"` : ''
+      return `<img src="${href}" alt="${esc(text ?? '')}"${t} loading="lazy" decoding="async">`
+    },
+  },
+})
+
 /** HTML 文本转义，防止内容里的尖括号破坏静态 HTML */
 export function esc(value: unknown): string {
   return String(value ?? '')

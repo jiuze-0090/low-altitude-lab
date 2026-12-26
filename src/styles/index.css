@@ -217,6 +217,18 @@
     padding-left: var(--s-4);
     color: var(--c-text-soft);
   }
+  /* 题号图解（/images/qa/ 白底信息图）：
+     图片本身白底深字，三套主题下都直接可读，故固定白底 + 边框卡片化，
+     不做主题反色。窄屏等比缩放，禁止溢出页面。 */
+  .prose-lab img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: var(--s-5) auto;
+    background: #ffffff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+  }
   /* Markdown 表格（课件/原理正文里的对照表）：
      此前无表格样式，单元格挤在一起（padding 1px、无分隔线）。
      外层允许横向滚动，窄屏下表宽超容器时不出页面级横向溢出。 */

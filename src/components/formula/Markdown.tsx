@@ -15,6 +15,16 @@ marked.setOptions({
   breaks: false,
 })
 
+// 题图懒加载（与 prerender-lib 行为一致）。marked@12 签名：image(href, title, text)
+marked.use({
+  renderer: {
+    image(href: string, title: string | null, text: string) {
+      const t = title ? ` title="${title}"` : ''
+      return `<img src="${href}" alt="${text ?? ''}"${t} loading="lazy" decoding="async">`
+    },
+  },
+})
+
 /** KaTeX 引擎按需载入（动态 import，触发独立 chunk） */
 let katexPromise: Promise<typeof import('katex')> | null = null
 function loadKatex() {

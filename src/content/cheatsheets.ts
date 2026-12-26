@@ -45,6 +45,7 @@ export const aeroCard: CheatsheetCard = {
     { label: '实验 E1 升力从哪来', to: '/labs/lift-origin' },
     { label: '实验 E2 速度与升阻比', to: '/labs/speed-ratio' },
     { label: '实验 E3 迎角与失速', to: '/labs/alpha-stall' },
+    { label: '图解：升力构成 / 零升迎角 / 转捩点 / 展弦比', to: '/knowledge/courseware/ch03-flight-principles' },
   ],
   rows: [
     { term: '动压', value: 'q = ½ρV²', note: '与速度平方成正比' },
