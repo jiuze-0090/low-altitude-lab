@@ -1,5 +1,6 @@
 {
   "total": 1925,
+  "theoryExam": 1378,
   "categories": 14,
   "knowledgePoints": 115,
   "frequent": 382,
@@ -61,5 +62,5 @@
       "count": 15
     }
   ],
-  "syncedAt": "2026-12-22"
+  "syncedAt": "2026-12-28"
 }
