@@ -2,9 +2,12 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createServer, type Plugin } from 'vite'
 
-import { attr, esc, escInline, plainText, renderMarkdown } from './prerender-lib'
+import { attr, esc, escInline, plainText, renderMarkdown, trailingSlash, normalizeInternalLinks } from './prerender-lib'
 
 const ORIGIN = 'https://lab.nbyteair.com'
+
+/** 站内绝对 URL：统一带尾斜杠（与 nginx 301 目标、200 终页一致） */
+const absUrl = (path: string) => `${ORIGIN}${trailingSlash(path)}`
 
 /**
  * 构建期静态预渲染（SEO / GEO）
@@ -72,6 +75,8 @@ export default function prerender(): Plugin {
         this.warn('prerender：内容模块未取到，跳过静态预渲染')
         return
       }
+      // 备案号：从 siteMeta 单一真源读出，注入静态导航条（P0-1 合规）
+      ICP_NUMBER = String(data.siteMeta?.icp ?? '')
       const dist = join(process.cwd(), 'dist')
       const templatePath = join(dist, 'index.html')
       if (!existsSync(templatePath)) {
@@ -225,18 +230,29 @@ const SITE_NAV: Array<{ to: string; label: string }> = [
   { to: '/about', label: '关于' },
 ]
 
+/**
+ * ICP 备案号（closeBundle 从 siteMeta.icp 注入）
+ * ---------------------------------------------------------------------------
+ * 法规硬性要求主页底部标明备案编号并链接工信部系统（工信部令第 33 号第十三条）。
+ * React 层 SiteFooter 本就有 siteMeta.icp 展示，但不执行 JS 的爬虫（百度/GPTBot 等）
+ * 读的是预渲染静态正文，所以静态导航条同样要带上——单一真源仍是 siteMeta，不写死。
+ */
+let ICP_NUMBER = ''
+
 function siteNavHtml(currentPath: string): string {
   const items = SITE_NAV.map((n) => {
     const isCur = n.to === currentPath
-    return `<a href="${attr(n.to)}"${isCur ? ' aria-current="page"' : ''} style="${
+    return `<a href="${attr(trailingSlash(n.to))}"${isCur ? ' aria-current="page"' : ''} style="${
       isCur
         ? 'font-weight:700;color:#1a2233;text-decoration:none'
         : 'color:#3b5bdb;text-decoration:none'
     }">${esc(n.label)}</a>`
   }).join('')
-  return `<nav aria-label="站内导航" style="margin-top:40px;padding-top:20px;border-top:1px solid #e3e8f0;font-size:0.9rem"><a href="${attr(
-    '/',
-  )}" style="color:#3b5bdb;text-decoration:none;font-weight:700">低空原理实验室</a> · ${items}</nav>`
+  const icpLine = ICP_NUMBER
+    ? `<p style="margin:14px 0 0;font-size:0.8rem;color:#667085">${esc(ICP_NUMBER)} ·
+       <a href="https://beian.miit.gov.cn/" style="color:#3b5bdb;text-decoration:none">工信部备案管理系统</a></p>`
+    : ''
+  return `<nav aria-label="站内导航" style="margin-top:40px;padding-top:20px;border-top:1px solid #e3e8f0;font-size:0.9rem"><a href="/" style="color:#3b5bdb;text-decoration:none;font-weight:700">低空原理实验室</a> · ${items}${icpLine}</nav>`
 }
 
 /* -------------------------------------------------------------------------- */
@@ -273,7 +289,7 @@ function breadcrumb(path: string, title: string): AnyObj {
       '@type': 'ListItem',
       position: i + 2,
       name: last ? title : decodeURIComponent(seg),
-      ...(last ? {} : { item: `${ORIGIN}${cur}` }),
+      ...(last ? {} : { item: absUrl(cur) }),
     })
   })
   return {
@@ -289,7 +305,7 @@ function articleSchema(path: string, title: string, description: string): AnyObj
     '@type': 'Article',
     headline: title,
     description,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `${ORIGIN}${path}` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': absUrl(path) },
     author: { '@type': 'Organization', name: '新字节航空' },
     publisher: {
       '@type': 'Organization',
@@ -305,8 +321,8 @@ function orgSchema(): AnyObj {
     '@type': 'Organization',
     name: '新字节航空',
     legalName: '山东新字节航空科技有限公司',
-    url: ORIGIN,
-    sameAs: ['https://www.nbyteair.com'],
+    url: `${ORIGIN}/`,
+    sameAs: ['https://www.nbyteair.com/'],
   }
 }
 
@@ -786,7 +802,7 @@ function knowledgeArticlePage(article: AnyObj, d: PrerenderData, t: (s: string) 
     publisher: { '@type': 'Organization', name: orgFull },
     datePublished: article.datePublished,
     dateModified: article.dateModified,
-    mainEntityOfPage: `${ORIGIN}${path}`,
+    mainEntityOfPage: absUrl(path),
   }
   return {
     path,
@@ -840,11 +856,11 @@ function applyTemplate(template: string, page: Page): string {
   html = html.replace(/<meta\s[^>]*property="og:[^"]*"[^>]*\/>/gis, '')
   html = html.replace(/<meta\s[^>]*name="twitter:card"[^>]*\/>/gis, '')
 
-  const canonical = `<link rel="canonical" href="${ORIGIN}${page.path}" />`
+  const canonical = `<link rel="canonical" href="${absUrl(page.path)}" />`
   const ogTags = [
     `<meta property="og:type" content="article" />`,
     `<meta property="og:site_name" content="低空原理实验室" />`,
-    `<meta property="og:url" content="${ORIGIN}${page.path}" />`,
+    `<meta property="og:url" content="${absUrl(page.path)}" />`,
     `<meta property="og:title" content="${attr(page.title)}" />`,
     `<meta property="og:description" content="${attr(page.description)}" />`,
     `<meta property="og:image" content="${ORIGIN}/og-default.svg" />`,
@@ -858,6 +874,9 @@ function applyTemplate(template: string, page: Page): string {
 
   // 静态正文放进 #root；React createRoot 挂载时自动清空替换，真人无感
   html = html.replace('<div id="root"></div>', `<div id="root">${page.body}</div>`)
+
+  // 站内根相对内链统一补尾斜杠（与 canonical/301 目标一致；资源文件/绝对URL/锚点自动跳过）
+  html = normalizeInternalLinks(html)
 
   return html
 }

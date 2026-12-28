@@ -22,7 +22,9 @@ export default function Layout() {
 
   useEffect(() => {
     const origin = 'https://lab.nbyteair.com'
-    const url = `${origin}${pathname}`
+    // 与 nginx 301 目标、静态层 canonical 统一：带尾斜杠（SPA 内 Link 跳转会停在无斜杠形态，需归一）
+    const normPath = pathname === '/' || pathname.endsWith('/') ? pathname : `${pathname}/`
+    const url = `${origin}${normPath}`
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {

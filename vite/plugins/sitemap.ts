@@ -66,12 +66,14 @@ export default function sitemap(): Plugin {
         return
       }
       const lastmod = lastModified()
+      // URL 统一带尾斜杠（首页除外），与 nginx 301 目标/页面 canonical 一致（P1-1）
+      const norm = (p: string) => (p === '/' ? '/' : p.endsWith('/') ? p : `${p}/`)
       const body = entries
         .map(
           (e) =>
             [
               '  <url>',
-              `    <loc>${ORIGIN}${e.path}</loc>`,
+              `    <loc>${ORIGIN}${norm(e.path)}</loc>`,
               `    <lastmod>${lastmod}</lastmod>`,
               `    <changefreq>${e.changefreq}</changefreq>`,
               `    <priority>${e.priority}</priority>`,

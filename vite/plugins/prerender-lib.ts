@@ -37,6 +37,37 @@ export function attr(value: unknown): string {
 }
 
 /**
+ * URL 规范化：统一带尾斜杠（首页保持 /）
+ * ---------------------------------------------------------------------------
+ * nginx 对无尾斜杠路径 301 到带尾斜杠（try_files $uri $uri/），带斜杠才是 200 终页。
+ * sitemap / canonical / og:url / JSON-LD / 内链全部用带斜杠形态，与 200 页面一致，
+ * 消除「301 目标 ≠ canonical」的规范化冲突（2026-12-28 SEO 检测报告 P1-1）。
+ * 带 query/anchor 的原样返回（#guides 锚点链接不受影响）。
+ */
+export function trailingSlash(path: string): string {
+  if (!path.startsWith('/')) return path
+  if (/[?#]/.test(path)) return path
+  if (path === '/') return path
+  return path.endsWith('/') ? path : `${path}/`
+}
+
+/**
+ * 批量归一：把文档里所有站内根相对链接 href="/xxx" 补成 href="/xxx/"
+ * ---------------------------------------------------------------------------
+ * 跳过规则：绝对 URL（href="https://…"）、锚点/query（/guides#id → /guides/#id）、
+ * 带扩展名的资源文件（/favicon.svg、/assets/index-xx.js —— 含 . 的不补，避免破坏静态资源）。
+ * canonical/og:url 是绝对 URL，不受影响；tel:/mailto: 也不匹配。
+ */
+export function normalizeInternalLinks(html: string): string {
+  return html.replace(/href="(\/[^"#]*?)(#[^"]*)?"/g, (m, p, anchor) => {
+    if (!p || p === '/' || p.startsWith('//') || p.includes('.') || p.endsWith('/')) {
+      return `href="${p}${anchor ?? ''}"`
+    }
+    return `href="${p}/${anchor ?? ''}"`
+  })
+}
+
+/**
  * 正文用的行内文本：先转义，再把 **加粗** 转成 <strong>。
  * 与客户端 InlineMd 组件行为一致，保证预渲染 HTML 与 React 挂载后的视觉相同。
  * 注意顺序：必须先 esc 再替换，否则内容里的 < > 会变成真标签。
